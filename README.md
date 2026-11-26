@@ -1,44 +1,47 @@
 # SIC Studio
 
-SIC Studio is a Windows desktop assembler for SIC and SIC/XE assembly programs.
+SIC Studio is a desktop application for writing and assembling programs for the SIC and SIC/XE educational computers. It shows how source lines map to memory addresses and machine code, making it useful for learning two-pass assembly.
 
 ## Features
 
-- Assemble standard SIC programs or SIC/XE programs.
-- Inspect the symbol table, listing, object code, H/T/M/E records, and pass details.
-- Export an assembly listing or object records from the File menu.
-- Edit source with line numbers and syntax highlighting.
+- Assemble standard SIC or SIC/XE programs. SIC is selected by default; choose the target in the toolbar.
+- View the symbol table, assembly listing, object code, object records, and a summary of both assembly passes.
+- Export an assembly listing or object records from the **File** menu.
+- Edit source with line numbers, syntax highlighting, and line-based diagnostics.
 
-The target defaults to **SIC**. Choose **SIC/XE** in the toolbar for format 1–4 instructions, immediate and indirect operands, base/PC-relative addressing, and modification records.
+## Use the Windows application
+
+1. Download the Windows x64 ZIP from the [SIC Studio releases](https://github.com/Nourfaidy06/SicAssembler/releases).
+2. Extract the ZIP, keeping the `SIC Studio` folder contents together.
+3. Run `SIC Studio.exe`.
+4. Open an assembly file or write code in the editor, choose **SIC** or **SIC/XE**, then select **Assemble**.
+5. Review the results in the tabs. Use **File > Export Listing...** or **File > Export Object Records...** to save output.
+
+## Example program
+
+The editor uses traditional SIC source layout: labels begin in the first column, and instructions without labels are indented.
+
+```asm
+COPY    START   1000
+FIRST   LDA     VALUE
+        ADD     VALUE
+        STA     RESULT
+VALUE   WORD    5
+RESULT  RESW    1
+        END     FIRST
+```
+
+Paste the example into the editor and assemble it in the default SIC mode. The listing shows each statement's location counter and generated object code. The symbol table shows the addresses assigned to `FIRST`, `VALUE`, and `RESULT`.
+
+## SIC/XE mode
+
+Choose **SIC/XE** in the toolbar to use SIC/XE instruction formats and addressing. This mode supports format 1 through 4 instructions, immediate (`#`) and indirect (`@`) operands, indexed addressing, PC-relative addressing, `BASE` and `NOBASE`, and modification records for relocatable format 4 instructions.
 
 ## Run from source
 
-Requires Python 3.14 and the packages in `requirements.txt`.
+If Python is installed, install the application dependency and start the GUI:
 
 ```powershell
 python -m pip install -r requirements.txt
 python main.py
 ```
-
-## Build a Windows release package
-
-Run this from PowerShell on Windows:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build_release.ps1
-```
-
-The first run creates a local `.venv`, installs the pinned build dependencies, and bundles the app. The distributable ZIP is written to `release/` and contains the application folder; extract it and launch `SIC Studio.exe`.
-
-## Create a GitHub release
-
-After committing the release files, create and push a version tag, then create a GitHub release for that tag and upload the ZIP from `release/`:
-
-```powershell
-git tag -a v1.0.0 -m "SIC Studio 1.0.0"
-git push origin v1.0.0
-```
-
-## Release version
-
-See [`VERSION`](VERSION).

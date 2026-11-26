@@ -25,6 +25,11 @@ INSTRUCTIONS = {
 }
 
 OPCODES = {name: f"{opcode:02X}" for name, (opcode, _) in INSTRUCTIONS.items()}
+SIC_INSTRUCTIONS = {
+    "ADD", "AND", "COMP", "DIV", "J", "JEQ", "JGT", "JLT", "JSUB",
+    "LDA", "LDCH", "LDL", "LDX", "MUL", "OR", "RD", "RSUB", "SSK",
+    "STA", "STCH", "STL", "STSW", "STX", "SUB", "TD", "TIX", "WD",
+}
 REGISTER_CODES = {
     "A": 0, "X": 1, "L": 2, "B": 3, "S": 4, "T": 5,
     "F": 6, "PC": 8, "SW": 9,

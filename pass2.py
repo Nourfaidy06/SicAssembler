@@ -16,6 +16,9 @@ def generate_instruction_code(statement, symbol_table, base_address=None, sic_xe
     extended = statement.opcode.startswith("+")
     operand = (statement.operand or "").strip()
 
+    if name == "RSUB" and operand:
+        raise ValueError("RSUB does not take an operand")
+
     if fmt == 1:
         if operand:
             raise ValueError(f"{name} takes no operand")
@@ -48,13 +51,16 @@ def generate_instruction_code(statement, symbol_table, base_address=None, sic_xe
     if name == "RSUB" and not operand:
         if not sic_xe:
             return f"{opcode:02X}0000", False
-        return "4F0000" if not extended else "4F100000", extended
+        return "4F0000" if not extended else "4F100000", False
     if not operand:
         raise ValueError(f"Missing operand for {name}")
 
     if not sic_xe:
+        if operand.startswith(("#", "@")):
+            raise ValueError("Immediate and indirect addressing require SIC/XE mode")
         indexed = operand.upper().endswith(",X")
         symbol = operand[:-2].strip() if indexed else operand
+        symbol = symbol.upper()
         if symbol not in symbol_table:
             raise ValueError(f"Undefined symbol: {symbol}")
         address = symbol_table[symbol]
@@ -64,7 +70,8 @@ def generate_instruction_code(statement, symbol_table, base_address=None, sic_xe
             address |= 0x8000
         return f"{opcode:02X}{address:04X}", False
 
-    indexed = operand.upper().endswith(",X")
+    operand = operand.upper()
+    indexed = operand.endswith(",X")
     if indexed:
         operand = operand[:-2].strip()
     mode = "simple"
@@ -121,7 +128,10 @@ def generate_instruction_code(statement, symbol_table, base_address=None, sic_xe
 def generate_data_code(statement):
     opcode, operand = statement.opcode, statement.operand
     if opcode == "WORD":
-        value = int(operand)
+        try:
+            value = int(operand, 10)
+        except (TypeError, ValueError) as error:
+            raise ValueError("WORD expects a decimal integer constant; symbol relocation is not supported") from error
         if not -8388608 <= value <= 16777215:
             raise ValueError("WORD value out of range")
         return f"{value & 0xFFFFFF:06X}"
@@ -148,7 +158,7 @@ def pass2(statements, symbol_table, sic_xe=True):
             if opcode == "BASE":
                 if not sic_xe:
                     raise ValueError("BASE requires SIC/XE mode")
-                symbol = (statement.operand or "").strip()
+                symbol = (statement.operand or "").strip().upper()
                 if symbol not in symbol_table:
                     raise ValueError(f"Undefined BASE symbol: {symbol}")
                 base_address = symbol_table[symbol]
@@ -156,6 +166,8 @@ def pass2(statements, symbol_table, sic_xe=True):
             if opcode == "NOBASE":
                 if not sic_xe:
                     raise ValueError("NOBASE requires SIC/XE mode")
+                if statement.operand:
+                    raise ValueError("NOBASE does not take an operand")
                 base_address = None
                 continue
             if opcode.startswith("+") or opcode in INSTRUCTIONS:

@@ -1,6 +1,6 @@
 import re
 
-from opcodes import INSTRUCTIONS
+from opcodes import INSTRUCTIONS, SIC_INSTRUCTIONS
 
 
 def get_statement_size(statement, sic_xe=True):
@@ -11,17 +11,20 @@ def get_statement_size(statement, sic_xe=True):
 
     if name in INSTRUCTIONS:
         _, fmt = INSTRUCTIONS[name]
-        if not sic_xe and fmt != 3:
-            raise ValueError(f"{name} is not available in standard SIC")
         if not sic_xe and extended:
             raise ValueError("Format 4 requires SIC/XE mode")
+        if not sic_xe and name not in SIC_INSTRUCTIONS:
+            raise ValueError(f"{name} is not available in standard SIC")
         if extended and fmt != 3:
             raise ValueError(f"{name} cannot use format 4")
         return 4 if extended else fmt
     if opcode == "WORD":
         return 3
     if opcode in ("RESW", "RESB"):
-        count = int(operand)
+        try:
+            count = int(operand, 10)
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"{opcode} count must be a non-negative decimal integer") from error
         if count < 0:
             raise ValueError(f"{opcode} count cannot be negative")
         return count * 3 if opcode == "RESW" else count
@@ -67,6 +70,13 @@ def pass1(statements, sic_xe=True):
         start = next(statement for statement in statements if statement.opcode == "START")
         errors.append(f"Line {start.line_number}: START must be the first statement")
 
+    end_indexes = [index for index, statement in enumerate(statements) if statement.opcode == "END"]
+    if len(end_indexes) > 1:
+        errors.append("Program may contain only one END directive")
+    if end_indexes and end_indexes[0] != len(statements) - 1:
+        after_end = statements[end_indexes[0] + 1]
+        errors.append(f"Line {after_end.line_number}: Statement appears after END directive")
+
     for statement in statements:
         statement.locctr = locctr
         if statement.label:
@@ -86,7 +96,7 @@ def pass1(statements, sic_xe=True):
 
     for statement in end_statements:
         if statement.operand:
-            symbol = statement.operand.strip()
+            symbol = statement.operand.strip().upper()
             if symbol in symbol_table:
                 execution_address = symbol_table[symbol]
             else:

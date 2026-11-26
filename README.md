@@ -37,6 +37,8 @@ Paste the example into the editor and assemble it in the default SIC mode. The l
 
 Choose **SIC/XE** in the toolbar to use SIC/XE instruction formats and addressing. This mode supports format 1 through 4 instructions, immediate (`#`) and indirect (`@`) operands, indexed addressing, PC-relative addressing, `BASE` and `NOBASE`, and modification records for relocatable format 4 instructions.
 
+`WORD` values must be decimal integer constants. Symbol-valued `WORD` relocation is not currently supported.
+
 ## Run from source
 
 If Python is installed, install the application dependency and start the GUI:

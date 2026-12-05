@@ -8,36 +8,65 @@ from gui import SICAssemblerWindow
 
 def create_splash():
     pixmap = QPixmap(560, 320)
-    pixmap.fill(QColor("#0b1220"))
+    pixmap.fill(QColor("#080d18"))
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(QPen(QColor("#23324b"), 1))
+    painter.setBrush(QColor("#0e1729"))
+    painter.drawRoundedRect(22, 22, 516, 276, 24, 24)
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor("#172554"))
-    painter.drawRoundedRect(34, 34, 492, 252, 28, 28)
+    painter.setBrush(QColor("#162a43"))
+    painter.drawRoundedRect(58, 72, 68, 68, 18, 18)
     painter.setBrush(QColor("#38bdf8"))
-    painter.drawRoundedRect(70, 88, 62, 62, 16, 16)
-    painter.setPen(QPen(QColor("#0b1220"), 4))
-    painter.drawLine(82, 104, 120, 104)
-    painter.drawLine(82, 119, 120, 119)
-    painter.drawLine(82, 134, 120, 134)
+    painter.drawRoundedRect(72, 88, 40, 5, 2, 2)
+    painter.drawRoundedRect(72, 101, 31, 5, 2, 2)
+    painter.drawRoundedRect(72, 114, 36, 5, 2, 2)
     painter.setPen(QColor("#f8fafc"))
-    painter.setFont(QFont("Segoe UI", 25, QFont.Weight.Bold))
-    painter.drawText(151, 118, "SIC STUDIO")
-    painter.setPen(QColor("#94a3b8"))
+    painter.setFont(QFont("Segoe UI", 26, QFont.Weight.Bold))
+    painter.drawText(148, 104, "SIC Studio")
+    painter.setPen(QColor("#91a4be"))
     painter.setFont(QFont("Segoe UI", 11))
-    painter.drawText(153, 148, "Assembler · SIC / SIC-XE")
-    painter.setPen(QColor("#38bdf8"))
-    painter.drawText(71, 231, "TWO-PASS ASSEMBLY ENVIRONMENT")
-    painter.setPen(QColor("#64748b"))
-    painter.drawText(71, 256, "Preparing your workspace…")
+    painter.drawText(150, 132, "SIC  /  SIC-XE assembler")
+    painter.setPen(QColor("#65d5c4"))
+    painter.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
+    painter.drawText(60, 208, "TWO-PASS ASSEMBLY WORKSPACE")
+    painter.setPen(QColor("#71829a"))
+    painter.setFont(QFont("Segoe UI", 10))
+    painter.drawText(60, 244, "Preparing your workspace")
     painter.end()
     return pixmap
+
+
+class AnimatedSplash(QSplashScreen):
+    """Branded splash with a subtle moving progress highlight."""
+
+    def __init__(self):
+        super().__init__(create_splash())
+        self.phase = 0
+        self.animation = QTimer(self)
+        self.animation.timeout.connect(self.advance_animation)
+        self.animation.start(45)
+
+    def advance_animation(self):
+        self.phase = (self.phase + 5) % 440
+        self.update()
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#172338"))
+        painter.drawRoundedRect(60, 264, 440, 4, 2, 2)
+        x = 60 + self.phase - 56
+        painter.setBrush(QColor("#38bdf8"))
+        painter.drawRoundedRect(x, 264, 56, 4, 2, 2)
 
 
 def main():
     app = QApplication(sys.argv)
     app.setApplicationName("SIC Studio")
-    splash = QSplashScreen(create_splash())
+    splash = AnimatedSplash()
     splash.show()
 
     def launch_main_window():

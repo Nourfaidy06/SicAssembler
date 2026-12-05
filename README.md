@@ -6,6 +6,7 @@ SIC Studio is a desktop application for writing and assembling programs for the 
 
 - Assemble standard SIC or SIC/XE programs. SIC is selected by default; choose the target in the toolbar.
 - View the symbol table, assembly listing, object code, object records, and a summary of both assembly passes.
+- Step through assembled programs in the simulator and inspect registers, memory, and the execution trace.
 - Export an assembly listing or object records from the **File** menu.
 - Edit source with line numbers, syntax highlighting, and line-based diagnostics.
 
@@ -16,6 +17,10 @@ SIC Studio is a desktop application for writing and assembling programs for the 
 3. Run `SIC Studio.exe`.
 4. Open an assembly file or write code in the editor, choose **SIC** or **SIC/XE**, then select **Assemble**.
 5. Review the results in the tabs. Use **File > Export Listing...** or **File > Export Object Records...** to save output.
+
+## Simulator
+
+Assemble a program, open the **Simulator** tab, then use **Step**, **Run**, and **Reset** to control execution. The simulator shows the current register values, memory around the program counter, and a trace of executed source lines. It supports common SIC and SIC/XE integer instructions; floating-point and device I/O instructions are not simulated. Unsupported instructions stop execution with an explanatory message. Editing the source or changing the target mode requires assembling again before execution.
 
 ## Example program
 
